@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-01)
+
+- `remove_wlanpi`, `rename_wlanpi`, `trust_wlanpi_cert` and `set_wlanpi_token` accept `name` as well as `device`. `list_wlanpis` reports each Pi under `name`, and Claude sometimes passed that back, so removing a Pi failed with "'device' is required and must be a non-empty string". When neither is given, the error now lists the registered Pis.
+
 ## 0.2.0 (2026-10-22)
 
 Fixes from a security and stability review.
