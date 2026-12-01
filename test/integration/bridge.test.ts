@@ -400,7 +400,9 @@ describe("registry changes", () => {
 
     expect(data(await h.call("remove_wlanpi", { device: "field" }))).toEqual({ removed: "field", registered_devices: ["bench"] });
     expect(textOf(await h.call("remove_wlanpi", { device: "field" }))).toBe("Unknown device 'field'. Registered devices: bench.");
-    data(await h.call("remove_wlanpi", { device: "bench" }));
+    expect(textOf(await h.call("remove_wlanpi", {}))).toBe("'device' is required: the name of a registered WLAN Pi. Registered devices: bench.");
+    // list_wlanpis reports Pis under 'name', so that is accepted too.
+    expect(data(await h.call("remove_wlanpi", { name: "bench" }))).toEqual({ removed: "bench", registered_devices: [] });
     expect(await h.piToolNames()).toEqual([]);
   });
 

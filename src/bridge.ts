@@ -870,8 +870,24 @@ export class Bridge {
       : { count: 0, devices: [], hint: "No WLAN Pi is registered yet. Add one with add_wlanpi, giving its hostname or IP address." };
   }
 
+  /**
+   * The registered Pi a management tool acts on. Accepts 'name' as well as 'device', since
+   * list_wlanpis reports each Pi under 'name' and clients sometimes pass that back.
+   */
+  private requireDevice(args: Args): string {
+    const value = args.device ?? args.name;
+    if (typeof value !== "string" || value.trim() === "") {
+      const names = this.registry.names();
+      throw new ValidationError(
+        `'device' is required: the name of a registered WLAN Pi. ` +
+          (names.length ? `Registered devices: ${names.join(", ")}.` : "No WLAN Pi is registered."),
+      );
+    }
+    return value.trim().toLowerCase();
+  }
+
   async removeDevice(args: Args): Promise<Record<string, unknown>> {
-    const name = requireString(args, "device").toLowerCase();
+    const name = this.requireDevice(args);
     await this.registry.reload();
     if (!(await this.registry.remove(name))) throw new UnknownDeviceError(name, this.registry.names());
     await this.sync();
@@ -879,7 +895,7 @@ export class Bridge {
   }
 
   async renameDevice(args: Args): Promise<Record<string, unknown>> {
-    const name = requireString(args, "device").toLowerCase();
+    const name = this.requireDevice(args);
     const newName = normalizeName(requireString(args, "new_name"));
     await this.registry.reload();
     await this.registry.rename(name, newName);
@@ -888,7 +904,7 @@ export class Bridge {
   }
 
   async trustCert(args: Args): Promise<Record<string, unknown>> {
-    const name = requireString(args, "device").toLowerCase();
+    const name = this.requireDevice(args);
     const given = normalizeFingerprint(requireString(args, "fingerprint"));
     await this.reload();
     const record = this.registry.require(name);
@@ -961,7 +977,7 @@ export class Bridge {
   }
 
   async setToken(args: Args): Promise<Record<string, unknown>> {
-    const name = requireString(args, "device").toLowerCase();
+    const name = this.requireDevice(args);
     const token = requireString(args, "token");
     await this.registry.reload();
     if (this.settingsToken(this.registry.require(name))) {
